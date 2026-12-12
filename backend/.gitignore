@@ -1,0 +1,17 @@
+# ============================================================
+# backend/.gitignore
+# ============================================================
+
+# Never commit dependencies — restored via: npm install
+node_modules/
+
+# Never commit secrets — use .env.example as the template
+.env
+
+# Never commit log files
+npm-debug.log*
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

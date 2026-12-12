@@ -1,0 +1,34 @@
+.fp-login-main {
+  align-items: center;
+}
+
+.fp-login-container {
+  max-width: 520px;
+}
+
+.fp-login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--fp-surface);
+  border: 1px solid var(--fp-border);
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.fp-login-actions {
+  margin-top: 2px;
+}
+
+@media (max-width: 960px) {
+  .fp-login-main {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .fp-login-card {
+    padding: 18px;
+  }
+}
