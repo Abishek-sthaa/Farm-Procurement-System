@@ -16,6 +16,7 @@ export default function UserManagementTable({
   currentUserId = '',
   updatingUserId = '',
   onToggleStatus = () => {},
+  onViewFarmerProfile = null,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -124,24 +125,35 @@ export default function UserManagementTable({
                     </td>
                     <td>{formatDate(user.createdAt)}</td>
                     <td>
-                      {isSelf ? (
-                        <span className="fp-cell-sub">Current admin</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className={`fp-table-btn ${
-                            user.status === 'active' ? 'is-warn' : 'is-restore'
-                          }`}
-                          disabled={isUpdating}
-                          onClick={() => onToggleStatus(user.id, nextStatus)}
-                        >
-                          {isUpdating
-                            ? 'Updating...'
-                            : user.status === 'active'
-                            ? 'Suspend'
-                            : 'Activate'}
-                        </button>
-                      )}
+                      <div className="fp-table-actions">
+                        {user.role === 'farmer' && onViewFarmerProfile && (
+                          <button
+                            type="button"
+                            className="fp-table-btn is-neutral"
+                            onClick={() => onViewFarmerProfile(user)}
+                          >
+                            View Profile
+                          </button>
+                        )}
+                        {isSelf ? (
+                          <span className="fp-cell-sub">Current admin</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={`fp-table-btn ${
+                              user.status === 'active' ? 'is-warn' : 'is-restore'
+                            }`}
+                            disabled={isUpdating}
+                            onClick={() => onToggleStatus(user.id, nextStatus)}
+                          >
+                            {isUpdating
+                              ? 'Updating...'
+                              : user.status === 'active'
+                              ? 'Suspend'
+                              : 'Activate'}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

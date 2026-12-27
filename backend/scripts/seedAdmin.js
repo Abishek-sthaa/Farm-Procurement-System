@@ -33,7 +33,7 @@ async function seedAdmin() {
     process.exit(1);
   }
 
-  const passwordHash = hashPassword(password);
+  const passwordHash = await hashPassword(password);
   const existing = await User.findOne({ email });
 
   if (existing) {

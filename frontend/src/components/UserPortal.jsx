@@ -1,8 +1,10 @@
+import FarmerProfileSection from './FarmerProfileSection';
 import './AdminDashboard.css';
 
-export default function UserPortal({ user, onLogout }) {
+export default function UserPortal({ user, token, onLogout, onUserUpdated }) {
   if (!user) return null;
 
+  const isFarmer = user.role === 'farmer';
   const address = user.address || {};
   const locationParts = [
     address.locality,
@@ -19,14 +21,16 @@ export default function UserPortal({ user, onLogout }) {
           <span className="fp-portal-brand">FarmProcure</span>
           <span className="fp-role-pill">{user.role}</span>
         </div>
-        <button type="button" className="fp-outline-btn" onClick={onLogout}>
+        <button type="button" className="fp-outline-btn" onClick={() => onLogout()}>
           Log out
         </button>
       </header>
 
       <main className="fp-portal-main">
         <section className="fp-panel">
-          <div className="fp-eyebrow">AUTHENTICATED ACCOUNT</div>
+          <div className="fp-eyebrow">
+            {isFarmer ? 'FARMER DASHBOARD' : 'AUTHENTICATED ACCOUNT'}
+          </div>
           <h1 className="fp-page-title">Welcome, {user.fullName}</h1>
           <p className="fp-page-subtitle">
             You are signed in as a verified <strong>{user.role}</strong> account ({user.businessName}).
@@ -59,6 +63,15 @@ export default function UserPortal({ user, onLogout }) {
             </div>
           </div>
         </section>
+
+        {isFarmer && (
+          <FarmerProfileSection
+            user={user}
+            token={token}
+            onSessionExpired={(msg) => onLogout(msg)}
+            onUserUpdated={onUserUpdated}
+          />
+        )}
       </main>
     </div>
   );

@@ -12,6 +12,9 @@ node_modules/
 npm-debug.log*
 *.log
 
+# Never commit user-uploaded files
+uploads/
+
 # OS junk
 .DS_Store
 Thumbs.db

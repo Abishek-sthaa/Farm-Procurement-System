@@ -17,8 +17,6 @@ function validateLogin(values) {
 
   if (!values.password) {
     errors.password = 'Password is required.';
-  } else if (values.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters.';
   }
 
   return errors;
@@ -72,6 +70,7 @@ export default function LoginPage({
     try {
       const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: values.email.trim().toLowerCase(),
