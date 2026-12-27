@@ -13,7 +13,9 @@ function formatTimestamp(isoString) {
 const ACTION_LABELS = {
   USER_REGISTERED: 'Registration',
   USER_LOGGED_IN: 'Sign in',
+  USER_LOGGED_OUT: 'Sign out',
   USER_STATUS_UPDATED: 'Status change',
+  FARMER_PROFILE_UPDATED: 'Profile update',
 };
 
 export default function RecentActivityList({ activities = [], loading = false }) {

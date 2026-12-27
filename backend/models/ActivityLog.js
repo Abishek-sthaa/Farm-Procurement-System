@@ -9,7 +9,13 @@ const activityLogSchema = new mongoose.Schema(
     action: {
       type: String,
       required: true,
-      enum: ['USER_REGISTERED', 'USER_LOGGED_IN', 'USER_STATUS_UPDATED'],
+      enum: [
+        'USER_REGISTERED',
+        'USER_LOGGED_IN',
+        'USER_LOGGED_OUT',
+        'USER_STATUS_UPDATED',
+        'FARMER_PROFILE_UPDATED',
+      ],
     },
     actorId: {
       type: mongoose.Schema.Types.ObjectId,

@@ -37,8 +37,21 @@ const ROUTE_TITLES = {
 
 function App() {
   const [session, setSession] = useState(() => readStoredSession());
-  const [route, setRoute] = useState(() => normalizePath(window.location.pathname));
-  const [loginNotice, setLoginNotice] = useState('');
+  const [route, setRoute] = useState(() => {
+    const initial = normalizePath(window.location.pathname);
+    if (!readStoredSession()?.user && (initial === '/admin' || initial === '/portal')) {
+      window.history.replaceState({}, '', '/login');
+      return '/login';
+    }
+    return initial;
+  });
+  const [loginNotice, setLoginNotice] = useState(() => {
+    const initial = normalizePath(window.location.pathname);
+    if (!readStoredSession()?.user && (initial === '/admin' || initial === '/portal')) {
+      return 'Please log in to access your dashboard.';
+    }
+    return '';
+  });
 
   const navigate = useCallback((nextPath, options = {}) => {
     const normalized = normalizePath(nextPath);
@@ -55,11 +68,18 @@ function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(normalizePath(window.location.pathname));
+      const next = normalizePath(window.location.pathname);
+      if (!session?.user && (next === '/admin' || next === '/portal')) {
+        window.history.replaceState({}, '', '/login');
+        setLoginNotice('Please log in to access your dashboard.');
+        setRoute('/login');
+        return;
+      }
+      setRoute(next);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [session?.user]);
 
   useEffect(() => {
     document.title = ROUTE_TITLES[route] || 'FarmProcure';
@@ -70,23 +90,43 @@ function App() {
     setSession(null);
   }, []);
 
-  const handleLogout = useCallback(() => {
-    clearSession();
-    navigate('/login', { notice: 'You have been logged out.' });
-  }, [clearSession, navigate]);
+  const handleLogout = useCallback(
+    async (customNotice) => {
+      const currentToken = session?.token;
+      try {
+        await fetch(`${API_BASE_URL}/api/auth/logout`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: currentToken ? { Authorization: `Bearer ${currentToken}` } : {},
+        });
+      } catch {
+        // Still clear local session if backend is unreachable.
+      } finally {
+        clearSession();
+        navigate('/login', {
+          notice: typeof customNotice === 'string' && customNotice ? customNotice : 'You have been logged out.',
+        });
+      }
+    },
+    [session?.token, clearSession, navigate]
+  );
 
-  // Verify stored token against the backend on mount when a session exists.
+  // Verify stored token/cookie against the backend on mount when a session exists.
   useEffect(() => {
     if (!session?.token) return;
     let cancelled = false;
 
     fetch(`${API_BASE_URL}/api/auth/me`, {
+      credentials: 'include',
       headers: { Authorization: `Bearer ${session.token}` },
     })
       .then(async (res) => {
         if (cancelled) return;
         if (res.status === 401 || res.status === 403) {
           clearSession();
+          navigate('/login', {
+            notice: 'Your session has expired. Please log in again.',
+          });
           return;
         }
         if (res.ok) {
@@ -105,7 +145,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [session?.token, clearSession]);
+  }, [session?.token, clearSession, navigate]);
 
   function handleLoginSuccess(nextSession) {
     window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextSession));
@@ -115,35 +155,18 @@ function App() {
     navigate(targetRoute);
   }
 
+  const handleUserUpdated = useCallback((updatedUser) => {
+    if (!updatedUser) return;
+    setSession((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, user: updatedUser };
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   // Enforce route access cleanly
   if (session?.user) {
-    if (route === '/admin') {
-      if (session.user.role === 'admin') {
-        return (
-          <AdminDashboard
-            user={session.user}
-            token={session.token}
-            onLogout={handleLogout}
-          />
-        );
-      }
-      return <UserPortal user={session.user} onLogout={handleLogout} />;
-    }
-
-    if (route === '/portal') {
-      if (session.user.role === 'admin') {
-        return (
-          <AdminDashboard
-            user={session.user}
-            token={session.token}
-            onLogout={handleLogout}
-          />
-        );
-      }
-      return <UserPortal user={session.user} onLogout={handleLogout} />;
-    }
-
-    // Authenticated user visiting /login or /register goes to their workspace
     if (session.user.role === 'admin') {
       return (
         <AdminDashboard
@@ -153,7 +176,15 @@ function App() {
         />
       );
     }
-    return <UserPortal user={session.user} onLogout={handleLogout} />;
+
+    return (
+      <UserPortal
+        user={session.user}
+        token={session.token}
+        onLogout={handleLogout}
+        onUserUpdated={handleUserUpdated}
+      />
+    );
   }
 
   if (route === '/register') {

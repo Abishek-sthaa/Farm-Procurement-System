@@ -144,6 +144,8 @@ function validateRegistration(values, role) {
     errors.password = 'Password is required.';
   } else if (values.password.length < 8) {
     errors.password = 'Use at least 8 characters.';
+  } else if (!/[A-Za-z]/.test(values.password) || !/\d/.test(values.password)) {
+    errors.password = 'Include at least one letter and one number.';
   }
 
   if (!values.confirmPassword) {
@@ -248,6 +250,7 @@ export default function RegisterPage({ onNavigate = () => {} }) {
       email: values.email.trim().toLowerCase(),
       phone: values.phone.trim(),
       password: values.password,
+      confirmPassword: values.confirmPassword,
       address: {
         province: values.province.trim(),
         district: values.district.trim(),
@@ -260,6 +263,7 @@ export default function RegisterPage({ onNavigate = () => {} }) {
     try {
       const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
@@ -445,7 +449,9 @@ export default function RegisterPage({ onNavigate = () => {} }) {
                   {errors.password ? (
                     <span className="fp-field-error">{errors.password}</span>
                   ) : (
-                    <span className="fp-field-hint">Use at least 8 characters.</span>
+                    <span className="fp-field-hint">
+                      Use at least 8 characters with letters and numbers.
+                    </span>
                   )}
                 </div>
 
